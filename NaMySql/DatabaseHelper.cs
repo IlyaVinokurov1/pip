@@ -1,108 +1,67 @@
 ﻿using System.Data;
-using MySql.Data.MySqlClient;  // 🔹 Требуется пакет MySql.Data (NuGet)
+using MySql.Data.MySqlClient;
 
 namespace NaMySql
 {
-    public class DatabaseHelper  // 🔹 Исправлено: Hepler → Helper
+    public class DatabaseHelper
     {
-        // 🔹 Строка подключения для MySQL
-        private string conn = @"Server=localhost;Database=OrderManagementDB;Uid=root;Pwd=your_password;Charset=utf8mb4;";
+        private readonly string _conn = @"Server=localhost;Database=OrderManagementDB;Uid=root;Pwd=your_password;Charset=utf8mb4;";
 
-        // Получение всех товаров
-        public DataTable GetProducts()
-        {
-            string sql = "SELECT Id, Category, Name, Description, Proizvoditel, Postavshik, Price, EdIz, Quantity, Discount, Photo FROM Products";
-            DataTable dt = new DataTable();
-            using (MySqlConnection c = new MySqlConnection(conn))
-            using (MySqlDataAdapter a = new MySqlDataAdapter(sql, c))
-                a.Fill(dt);
-            return dt;
-        }
+        public DataTable GetProducts() => ExecuteQuery("SELECT Id, Category, Name, Description, Proizvoditel, Postavshik, Price, EdIz, Quantity, Discount, Photo FROM Products");
 
-        // Авторизация — 🔐 ТЕПЕРЬ С ПАРАМЕТРАМИ (защита от SQL-инъекций!)
         public DataTable Login(string login, string password)
         {
-            string sql = "SELECT Id, FIO, Role FROM Users WHERE Login = @login AND Password = @password";
-            DataTable dt = new DataTable();
-            using (MySqlConnection c = new MySqlConnection(conn))
-            {
-                using (MySqlDataAdapter a = new MySqlDataAdapter(sql, c))
-                {
-                    a.SelectCommand.Parameters.AddWithValue("@login", login);
-                    a.SelectCommand.Parameters.AddWithValue("@password", password);
-                    a.Fill(dt);
-                }
-            }
+            var dt = new DataTable();
+            using var c = new MySqlConnection(_conn);
+            using var a = new MySqlDataAdapter("SELECT Id, FIO, Role FROM Users WHERE Login = @login AND Password = @password", c);
+            a.SelectCommand.Parameters.AddWithValue("@login", login);
+            a.SelectCommand.Parameters.AddWithValue("@password", password);
+            a.Fill(dt);
             return dt;
         }
 
-        // Получение заказов
-        public DataTable GetOrders()
+        public DataTable GetOrders() => ExecuteQuery("SELECT Id, Articul, Status, Address, DateOrder, DateDelivery FROM Orders");
+
+        public bool DeleteProduct(int id) => ExecuteCommand("DELETE FROM Products WHERE Id = @id", p => p.AddWithValue("@id", id));
+
+        public bool AddProduct(string name, string category, string description, string manufacturer, string supplier, decimal price, string unit, int quantity, int discount)
         {
-            string sql = "SELECT Id, Articul, Status, Address, DateOrder, DateDelivery FROM Orders";
-            DataTable dt = new DataTable();
-            using (MySqlConnection c = new MySqlConnection(conn))
-            using (MySqlDataAdapter a = new MySqlDataAdapter(sql, c))
-                a.Fill(dt);
+            const string sql = @"INSERT INTO Products (Category, Name, Description, Proizvoditel, Postavshik, Price, EdIz, Quantity, Discount, Photo)
+                                 VALUES (@category, @name, @description, @manufacturer, @supplier, @price, @unit, @quantity, @discount, 'default.jpg')";
+            return ExecuteCommand(sql, p =>
+            {
+                p.AddWithValue("@category", category);
+                p.AddWithValue("@name", name);
+                p.AddWithValue("@description", description);
+                p.AddWithValue("@manufacturer", manufacturer);
+                p.AddWithValue("@supplier", supplier);
+                p.AddWithValue("@price", price);
+                p.AddWithValue("@unit", unit);
+                p.AddWithValue("@quantity", quantity);
+                p.AddWithValue("@discount", discount);
+            });
+        }
+
+        private DataTable ExecuteQuery(string sql)
+        {
+            var dt = new DataTable();
+            using var c = new MySqlConnection(_conn);
+            using var a = new MySqlDataAdapter(sql, c);
+            a.Fill(dt);
             return dt;
         }
 
-        // Удаление товара — с параметрами
-        public bool DeleteProduct(int productId)
+        private bool ExecuteCommand(string sql, Action<MySqlCommand> configureParams)
         {
             try
             {
-                string sql = "DELETE FROM Products WHERE Id = @productId";
-                using (MySqlConnection c = new MySqlConnection(conn))
-                {
-                    c.Open();
-                    MySqlCommand cmd = new MySqlCommand(sql, c);
-                    cmd.Parameters.AddWithValue("@productId", productId);
-                    return cmd.ExecuteNonQuery() > 0;
-                }
+                using var c = new MySqlConnection(_conn);
+                c.Open();
+                using var cmd = new MySqlCommand(sql, c);
+                configureParams(cmd.Parameters);
+                return cmd.ExecuteNonQuery() > 0;
             }
-            catch
-            {
-                // 🔹 В продакшене лучше логировать ошибку!
-                return false;
-            }
-        }
-
-        // Добавление товара — с параметрами
-        public bool AddProduct(string name, string category, string description, string manufacturer,
-                               string supplier, decimal price, string unit, int quantity, int discount)
-        {
-            try
-            {
-                string sql = @"
-                    INSERT INTO Products (Category, Name, Description, Proizvoditel, Postavshik, 
-                                          Price, EdIz, Quantity, Discount, Photo)
-                    VALUES (@category, @name, @description, @manufacturer, 
-                            @supplier, @price, @unit, @quantity, @discount, 'default.jpg')";
-
-                using (MySqlConnection c = new MySqlConnection(conn))
-                {
-                    c.Open();
-                    MySqlCommand cmd = new MySqlCommand(sql, c);
-
-                    // 🔹 Добавляем параметры
-                    cmd.Parameters.AddWithValue("@category", category);
-                    cmd.Parameters.AddWithValue("@name", name);
-                    cmd.Parameters.AddWithValue("@description", description);
-                    cmd.Parameters.AddWithValue("@manufacturer", manufacturer);
-                    cmd.Parameters.AddWithValue("@supplier", supplier);
-                    cmd.Parameters.AddWithValue("@price", price);
-                    cmd.Parameters.AddWithValue("@unit", unit);
-                    cmd.Parameters.AddWithValue("@quantity", quantity);
-                    cmd.Parameters.AddWithValue("@discount", discount);
-
-                    return cmd.ExecuteNonQuery() > 0;
-                }
-            }
-            catch
-            {
-                return false;
-            }
+            catch { return false; }
         }
     }
 }
