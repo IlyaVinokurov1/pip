@@ -1,4 +1,4 @@
-﻿using System.Data;
+using System.Data;
 using System.Windows;
 
 namespace NaMySql
@@ -11,7 +11,7 @@ namespace NaMySql
         /// <summary>Инициализирует окно авторизации</summary>
         public LoginWindow() => InitializeComponent();
 
-        /// <summary>Обработчик кнопки входа с проверкой логина и пароля</summary>
+        /// <summary>Вход с проверкой логина/пароля</summary>
         private void log_Click(object sender, RoutedEventArgs e)
         {
             var dt = _db.Login(txtLogin.Text, txtPassword.Password);
@@ -24,7 +24,7 @@ namespace NaMySql
             else MessageBox.Show("Неверный логин или пароль!", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
         }
 
-        /// <summary>Обработчик кнопки входа в режиме гостя</summary>
+        /// <summary>Вход в режиме гостя</summary>
         private void log1_Click(object sender, RoutedEventArgs e)
         {
             new MainWindow(3, "Гость").Show();

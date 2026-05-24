@@ -1,38 +1,31 @@
 ```
 # Build artifacts
-*.o
-*.obj
+bin/
+obj/
 *.exe
 *.dll
-*.so
-*.a
-*.out
+*.pdb
+*.userprefs
+*.cache
+*.log
 
 # Dependencies
 packages/
-lib/
 node_modules/
-bower_components/
-
-# Logs
-*.log
-*.tmp
 
 # User-specific files
 .vs/
-.vscode/
-.idea/
-*.userprefs
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Environment specific settings
+.env
+.env.local
+*.local.settings.json
 
 # OS generated files
 .DS_Store
 Thumbs.db
-
-# Configuration files
-appsettings.json
-config.json
-
-# Backup files
-*.bak
-*~
 ```

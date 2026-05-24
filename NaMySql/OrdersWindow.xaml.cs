@@ -1,33 +1,39 @@
-﻿using System.Data;
+using System;
+using System.Data;
 using System.Windows;
 
 namespace NaMySql
 {
-    /// <summary>Окно просмотра всех заказов</summary>
+    /// <summary>Окно просмотра заказов (только для менеджера и админа)</summary>
     public partial class OrdersWindow : Window
     {
-        private readonly DatabaseHelper _db = new();
+        private readonly DatabaseHelper _db;
 
-        /// <summary>Инициализирует окно заказов и загружает данные</summary>
-        public OrdersWindow()
+        /// <summary>Инициализирует окно заказов</summary>
+        public OrdersWindow(DatabaseHelper db)
         {
             InitializeComponent();
+            _db = db;
             LoadOrders();
         }
 
-        /// <summary>Загружает и отображает все заказы из базы данных</summary>
+        /// <summary>Загружает и отображает заказы</summary>
         private void LoadOrders()
         {
-            OrdersPanel.Children.Clear();
-            foreach (DataRow r in _db.GetOrders().Rows)
+            try
             {
-                var card = new OrderCard();
-                card.SetData(r);
-                OrdersPanel.Children.Add(card);
+                OrdersPanel.Children.Clear();
+                foreach (DataRow r in _db.GetOrders().Rows)
+                {
+                    var card = new OrderCard();
+                    card.SetData(r);
+                    OrdersPanel.Children.Add(card);
+                }
             }
+            catch (Exception ex) { MessageBox.Show($"Ошибка: {ex.Message}", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error); }
         }
 
-        /// <summary>Обработчик кнопки закрытия окна</summary>
+        /// <summary>Закрыть окно</summary>
         private void Close_Click(object sender, RoutedEventArgs e) => Close();
     }
 }
