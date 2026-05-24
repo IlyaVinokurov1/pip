@@ -1,21 +1,10 @@
-﻿using System.Data;
-using System.Text;
+using System;
+using System.Data;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
-
 
 namespace NaMySql
 {
-    /// <summary>
-    /// Interaction logic for MainWindow.xaml
-    /// </summary>
     public partial class MainWindow : Window
     {
         DatabaseHelper db = new DatabaseHelper();
@@ -28,55 +17,78 @@ namespace NaMySql
             userRole = role;
             userFIO = fio;
 
-            TitleBlock.Text = $"Добро пожаловать, {fio}!";
+            lblUser.Text = fio;
 
-            // Показываем кнопки в зависимости от роли
-            if (role == 1) // Администратор
-            {
-                btnAddProduct.Visibility = Visibility.Visible;
-                btnOrders.Visibility = Visibility.Visible;
-            }
-            else if (role == 2) // Менеджер
+            // Роли: 1=Админ, 2=Менеджер, 3=Клиент, 4=Гость
+            if (role == 1 || role == 2)
             {
                 btnOrders.Visibility = Visibility.Visible;
             }
 
+            LoadSuppliers();
             LoadData();
         }
 
-        public void LoadData()
+        private void LoadSuppliers()
         {
-            ProductsPanel.Children.Clear();
-            DataTable dt = db.GetProducts();
-
-            foreach (DataRow r in dt.Rows)
+            try
             {
-                // Создаем анонимный объект с данными для карточки
-                var productData = new
+                cmbSupplier.Items.Clear();
+                cmbSupplier.Items.Add("Все поставщики");
+                
+                DataTable dt = db.GetSuppliers();
+                foreach (DataRow r in dt.Rows)
                 {
-                    Id = Convert.ToInt32(r["Id"]),
-                    Category = r["Category"].ToString(),
-                    Name = r["Name"].ToString(),
-                    Description = r["Description"].ToString(),
-                    Proizvoditel = r["Proizvoditel"].ToString(),
-                    Postavshik = r["Postavshik"].ToString(),
-                    Price = Convert.ToDecimal(r["Price"]),
-                    EdIz = r["EdIz"].ToString(),
-                    Quantity = Convert.ToInt32(r["Quantity"]),
-                    Discount = Convert.ToInt32(r["Discount"]),
-                    Photo = r["Photo"]?.ToString()
-                };
-
-                var card = new ProductCard();
-                card.SetData(productData, userRole, this);
-                ProductsPanel.Children.Add(card);
+                    cmbSupplier.Items.Add(r["Postavshik"].ToString());
+                }
+                cmbSupplier.SelectedIndex = 0;
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Ошибка загрузки поставщиков: " + ex.Message);
             }
         }
 
-        // Метод для обновления конкретной карточки (после редактирования)
-        public void RefreshProduct(int productId)
+        private void LoadData()
         {
-            LoadData(); // Просто перезагружаем все для простоты
+            try
+            {
+                ProductsPanel.Children.Clear();
+                
+                string search = txtSearch.Text;
+                string supplier = cmbSupplier.SelectedItem?.ToString();
+                
+                DataTable dt;
+                if (!string.IsNullOrEmpty(search) || (supplier != null && supplier != "Все поставщики"))
+                {
+                    dt = db.GetProductsFiltered(search, supplier);
+                }
+                else
+                {
+                    dt = db.GetProducts();
+                }
+
+                foreach (DataRow r in dt.Rows)
+                {
+                    var card = new ProductCard();
+                    card.SetData(r, userRole);
+                    ProductsPanel.Children.Add(card);
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Ошибка загрузки данных: " + ex.Message);
+            }
+        }
+
+        private void Search_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            LoadData();
+        }
+
+        private void Supplier_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            LoadData();
         }
 
         private void Exit_Click(object sender, RoutedEventArgs e)
@@ -90,15 +102,6 @@ namespace NaMySql
         {
             OrdersWindow orders = new OrdersWindow();
             orders.ShowDialog();
-        }
-
-        private void AddProduct_Click(object sender, RoutedEventArgs e)
-        {
-            AddProductWindow addProduct = new AddProductWindow();
-            if (addProduct.ShowDialog() == true)
-            {
-                LoadData(); // Обновляем список после добавления
-            }
         }
     }
 }

@@ -1,73 +1,115 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System;
+using System.Data;
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
 
 namespace NaMySql
 {
-    /// <summary>
-    /// Логика взаимодействия для ProductCard.xaml
-    /// </summary>
     public partial class ProductCard : UserControl
     {
-        private int productId;
-        private int userRole;
-        private MainWindow mainWindow;
-
         public ProductCard()
         {
             InitializeComponent();
         }
 
-        public void SetData(dynamic product, int role, MainWindow window)
+        public void SetData(DataRow row, int role)
         {
-            productId = product.Id;
-            userRole = role;
-            mainWindow = window;
+            // Данные из БД
+            string category = row["Category"].ToString();
+            string name = row["Name"].ToString();
+            string description = row["Description"].ToString();
+            string manufacturer = row["Proizvoditel"].ToString();
+            string supplier = row["Postavshik"].ToString();
+            decimal price = Convert.ToDecimal(row["Price"]);
+            string unit = row["EdIz"].ToString();
+            int quantity = Convert.ToInt32(row["Quantity"]);
+            int discount = Convert.ToInt32(row["Discount"]);
+            string photoPath = row["Photo"]?.ToString();
 
-            CategoryAndName.Content = $"{product.Category} | {product.Name}";
-            Description.Content = $"Описание: {product.Description}";
-            Manufacturer.Content = $"Производитель: {product.Proizvoditel}";
-            Provider.Content = $"Поставщик: {product.Postavshik}";
-            Price.Text = $"Цена: {product.Price:N2} ₽";
-            Unit.Content = $"Единица измерения: {product.EdIz}";
-            Quantity.Content = $"Количество на складе: {product.Quantity}";
-            Discount.Content = $"Скидка: {product.Discount}%";
+            // Заполнение полей
+            txtCategoryName.Text = $"{category} | {name}";
+            txtDescription.Text = $"Описание: {description}";
+            txtManufacturer.Text = $"Производитель: {manufacturer}";
+            txtSupplier.Text = $"Поставщик: {supplier}";
+            txtUnit.Text = $"Ед.изм: {unit}";
+            txtQuantity.Text = $"Кол-во: {quantity}";
+            txtDiscount.Text = discount > 0 ? $"Скидка: {discount}%" : "Скидка: нет";
 
-            // Показываем кнопку удаления только для администратора
-            var deleteButton = FindName("btnDelete") as Button;
-            if (deleteButton != null)
+            // Цветовая индикация фона
+            if (discount > 15)
             {
-                deleteButton.Visibility = (role == 1) ? Visibility.Visible : Visibility.Collapsed;
+                BaseBorder.Background = new SolidColorBrush(Color.FromRgb(46, 139, 87)); // #2E8B57
+                BaseBorder.Foreground = Brushes.White;
             }
+            else if (quantity == 0)
+            {
+                BaseBorder.Background = new SolidColorBrush(Color.FromRgb(135, 206, 250)); // Голубой
+            }
+            else
+            {
+                BaseBorder.Background = Brushes.White;
+                BaseBorder.Foreground = Brushes.Black;
+            }
+
+            // Цена со скидкой
+            if (discount > 0)
+            {
+                decimal oldPrice = price;
+                decimal newPrice = price * (1 - discount / 100m);
+                txtOldPrice.Text = $"{oldPrice:N2} ₽";
+                txtOldPrice.Visibility = Visibility.Visible;
+                txtPrice.Text = $"{newPrice:N2} ₽";
+            }
+            else
+            {
+                txtPrice.Text = $"{price:N2} ₽";
+                txtOldPrice.Visibility = Visibility.Collapsed;
+            }
+
+            // Фотография
+            LoadImage(photoPath);
         }
 
-        private void Delete_Click(object sender, RoutedEventArgs e)
+        private void LoadImage(string path)
         {
-            if (MessageBox.Show("Удалить товар?", "Подтверждение",
-                MessageBoxButton.YesNo) == MessageBoxResult.Yes)
+            string fullPath = null;
+            
+            if (!string.IsNullOrEmpty(path))
             {
-                DatabaseHelper db = new DatabaseHelper();
-                if (db.DeleteProduct(productId))
-                {
-                    MessageBox.Show("Товар удален!", "Успех", MessageBoxButton.OK, MessageBoxImage.Information);
-                    mainWindow?.LoadData();
-                }
+                if (Path.IsPathRooted(path))
+                    fullPath = path;
                 else
+                    fullPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, path);
+            }
+
+            if (!string.IsNullOrEmpty(fullPath) && File.Exists(fullPath))
+            {
+                try
                 {
-                    MessageBox.Show("Ошибка при удалении товара!", "Ошибка",
-                        MessageBoxButton.OK, MessageBoxImage.Error);
+                    BitmapImage bmp = new BitmapImage();
+                    bmp.BeginInit();
+                    bmp.UriSource = new Uri(fullPath);
+                    bmp.CacheOption = BitmapCacheOption.OnLoad;
+                    bmp.EndInit();
+                    imgPhoto.Source = bmp;
+                    return;
                 }
+                catch { }
+            }
+
+            // Заглушка picture.png
+            string placeholder = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "picture.png");
+            if (File.Exists(placeholder))
+            {
+                BitmapImage bmp = new BitmapImage();
+                bmp.BeginInit();
+                bmp.UriSource = new Uri(placeholder);
+                bmp.CacheOption = BitmapCacheOption.OnLoad;
+                bmp.EndInit();
+                imgPhoto.Source = bmp;
             }
         }
     }

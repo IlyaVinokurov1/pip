@@ -1,23 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
 using System.Data;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Shapes;
 
 namespace NaMySql
 {
-    /// <summary>
-    /// Логика взаимодействия для LoginWindow.xaml
-    /// </summary>
     public partial class LoginWindow : Window
     {
         DatabaseHelper db = new DatabaseHelper();
@@ -27,33 +12,41 @@ namespace NaMySql
             InitializeComponent();
         }
 
-        private void log_Click(object sender, RoutedEventArgs e)
+        private void Login_Click(object sender, RoutedEventArgs e)
         {
-            string login = txtLogin.Text;
-            string password = txtPassword.Password;
-
-            DataTable dt = db.Login(login, password);
-
-            if (dt.Rows.Count > 0)
+            try
             {
-                DataRow row = dt.Rows[0];
-                int role = Convert.ToInt32(row["Role"]);
-                string fio = row["FIO"].ToString();
+                string login = txtLogin.Text;
+                string password = txtPassword.Password;
 
-                MainWindow main = new MainWindow(role, fio);
-                main.Show();
-                this.Close();
+                DataTable dt = db.Login(login, password);
+
+                if (dt.Rows.Count > 0)
+                {
+                    DataRow row = dt.Rows[0];
+                    int role = Convert.ToInt32(row["Role"]);
+                    string fio = row["FIO"].ToString();
+
+                    MainWindow main = new MainWindow(role, fio);
+                    main.Show();
+                    this.Close();
+                }
+                else
+                {
+                    MessageBox.Show("Неверный логин или пароль!", "Ошибка",
+                        MessageBoxButton.OK, MessageBoxImage.Error);
+                }
             }
-            else
+            catch (Exception ex)
             {
-                MessageBox.Show("Неверный логин или пароль!", "Ошибка",
+                MessageBox.Show("Ошибка: " + ex.Message, "Ошибка",
                     MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
-        private void log1_Click(object sender, RoutedEventArgs e)
+        private void Guest_Click(object sender, RoutedEventArgs e)
         {
-            MainWindow main = new MainWindow(3, "Гость");
+            MainWindow main = new MainWindow(4, "Гость");
             main.Show();
             this.Close();
         }
