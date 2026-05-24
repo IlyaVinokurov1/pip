@@ -1,31 +1,16 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Data;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Windows;
+﻿using System.Data;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
 
 namespace NaMySql
 {
-    /// <summary>
-    /// Логика взаимодействия для OrderCard.xaml
-    /// </summary>
+    /// <summary>Карточка заказа для отображения в окне заказов</summary>
     public partial class OrderCard : UserControl
     {
-        public OrderCard()
-        {
-            InitializeComponent();
-        }
+        /// <summary>Инициализирует карточку заказа</summary>
+        public OrderCard() => InitializeComponent();
 
+        /// <summary>Заполняет карточку данными о заказе</summary>
+        /// <param name="row">Строка данных заказа из базы данных</param>
         public void SetData(DataRow row)
         {
             Articul.Content = $"Артикул: {row["Articul"]}";
@@ -33,11 +18,7 @@ namespace NaMySql
             Address.Content = $"Адрес: {row["Address"]}";
             DateOrder.Content = $"Дата заказа: {row["DateOrder"]}";
             DateDelivery.Content = $"Дата доставки: {row["DateDelivery"]}";
-
-            if (DateTime.TryParse(row["DateOrder"].ToString(), out DateTime date))
-            {
-                DateBlock.Content = $"{date:dd MMM}";
-            }
+            if (System.DateTime.TryParse(row["DateOrder"].ToString(), out var date)) DateBlock.Content = $"{date:dd MMM}";
         }
     }
 }
