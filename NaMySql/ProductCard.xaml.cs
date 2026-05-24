@@ -1,74 +1,93 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System;
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
 
 namespace NaMySql
 {
-    /// <summary>
-    /// Логика взаимодействия для ProductCard.xaml
-    /// </summary>
+    /// <summary>Карточка товара с условным форматированием</summary>
     public partial class ProductCard : UserControl
     {
-        private int productId;
-        private int userRole;
-        private MainWindow mainWindow;
+        private int _productId;
+        private MainWindow _mainWindow;
+        private string _currentPhotoPath;
 
-        public ProductCard()
+        public ProductCard() => InitializeComponent();
+
+        /// <summary>Заполняет карточку данными товара</summary>
+        public void SetData(dynamic p, int role, MainWindow window, Brush background)
         {
-            InitializeComponent();
+            _productId = p.Id;
+            _mainWindow = window;
+            _currentPhotoPath = p.Photo;
+            
+            CategoryAndName.Content = $"{p.Category} | {p.Name}";
+            Description.Content = $"Описание: {p.Description}";
+            Manufacturer.Content = $"Производитель: {p.Proizvoditel}";
+            Provider.Content = $"Поставщик: {p.Postavshik}";
+            Unit.Content = $"Ед. изм: {p.EdIz}";
+            Quantity.Content = $"Кол-во: {p.Quantity}";
+            Discount.Content = $"Скидка: {p.Discount}%";
+            
+            // Старая цена зачеркнута красным, новая - обычная
+            if (p.OldPrice != null)
+            {
+                Price.Text = $"{p.OldPrice:N2} ₽";
+                Price.Foreground = Brushes.Red;
+                Price.TextDecorations = TextDecorations.Strikethrough;
+                var newPrice = new TextBlock { Text = $"\n{p.Price:N2} ₽", Foreground = Brushes.Black, FontSize = 16 };
+                ((StackPanel)Price.Parent).Children.Add(newPrice);
+            }
+            else
+            {
+                Price.Text = $"{p.Price:N2} ₽";
+                Price.Foreground = Brushes.Black;
+                Price.TextDecorations = null;
+            }
+            
+            BaseGrid.Background = background;
+            if (FindName("btnDelete") is Button btn) 
+                btn.Visibility = role == 1 ? Visibility.Visible : Visibility.Collapsed;
+            
+            LoadImage(p.Photo);
         }
 
-        public void SetData(dynamic product, int role, MainWindow window)
+        /// <summary>Загружает изображение или заглушку</summary>
+        private void LoadImage(string photoPath)
         {
-            productId = product.Id;
-            userRole = role;
-            mainWindow = window;
-
-            CategoryAndName.Content = $"{product.Category} | {product.Name}";
-            Description.Content = $"Описание: {product.Description}";
-            Manufacturer.Content = $"Производитель: {product.Proizvoditel}";
-            Provider.Content = $"Поставщик: {product.Postavshik}";
-            Price.Text = $"Цена: {product.Price:N2} ₽";
-            Unit.Content = $"Единица измерения: {product.EdIz}";
-            Quantity.Content = $"Количество на складе: {product.Quantity}";
-            Discount.Content = $"Скидка: {product.Discount}%";
-
-            // Показываем кнопку удаления только для администратора
-            var deleteButton = FindName("btnDelete") as Button;
-            if (deleteButton != null)
+            try
             {
-                deleteButton.Visibility = (role == 1) ? Visibility.Visible : Visibility.Collapsed;
-            }
-        }
-
-        private void Delete_Click(object sender, RoutedEventArgs e)
-        {
-            if (MessageBox.Show("Удалить товар?", "Подтверждение",
-                MessageBoxButton.YesNo) == MessageBoxResult.Yes)
-            {
-                DatabaseHelper db = new DatabaseHelper();
-                if (db.DeleteProduct(productId))
+                string imagePath = null;
+                
+                // Проверяем локальную заглушку
+                var placeholderPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Resources", "picture.png");
+                if (File.Exists(placeholderPath))
+                    imagePath = placeholderPath;
+                
+                // Если есть путь к фото товара
+                if (!string.IsNullOrEmpty(photoPath) && photoPath != "default.jpg")
                 {
-                    MessageBox.Show("Товар удален!", "Успех", MessageBoxButton.OK, MessageBoxImage.Information);
-                    mainWindow?.LoadData();
+                    var fullPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, photoPath.Replace('/', Path.DirectorySeparatorChar));
+                    if (File.Exists(fullPath))
+                        imagePath = fullPath;
                 }
-                else
+                
+                // Загружаем изображение
+                if (imagePath != null)
                 {
-                    MessageBox.Show("Ошибка при удалении товара!", "Ошибка",
-                        MessageBoxButton.OK, MessageBoxImage.Error);
+                    var bi = new BitmapImage();
+                    bi.BeginInit();
+                    bi.UriSource = new Uri(imagePath);
+                    bi.DecodePixelWidth = 180;
+                    bi.CacheOption = BitmapCacheOption.OnLoad;
+                    bi.EndInit();
+                    bi.Freeze();
+                    Image.Source = bi;
                 }
             }
+            catch { /* При ошибке остается пустое изображение */ }
         }
     }
 }

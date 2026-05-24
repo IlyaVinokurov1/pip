@@ -1,49 +1,39 @@
-﻿using System;
-using System.Collections.Generic;
+using System;
 using System.Data;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Shapes;
 
 namespace NaMySql
 {
-    /// <summary>
-    /// Логика взаимодействия для OrdersWindow.xaml
-    /// </summary>
+    /// <summary>Окно просмотра заказов (только для менеджера и админа)</summary>
     public partial class OrdersWindow : Window
     {
-        DatabaseHelper db = new DatabaseHelper();
+        private readonly DatabaseHelper _db;
 
-        public OrdersWindow()
+        /// <summary>Инициализирует окно заказов</summary>
+        public OrdersWindow(DatabaseHelper db)
         {
             InitializeComponent();
+            _db = db;
             LoadOrders();
         }
 
+        /// <summary>Загружает и отображает заказы</summary>
         private void LoadOrders()
         {
-            OrdersPanel.Children.Clear();
-            DataTable dt = db.GetOrders();
-
-            foreach (DataRow r in dt.Rows)
+            try
             {
-                var card = new OrderCard();
-                card.SetData(r);
-                OrdersPanel.Children.Add(card);
+                OrdersPanel.Children.Clear();
+                foreach (DataRow r in _db.GetOrders().Rows)
+                {
+                    var card = new OrderCard();
+                    card.SetData(r);
+                    OrdersPanel.Children.Add(card);
+                }
             }
+            catch (Exception ex) { MessageBox.Show($"Ошибка: {ex.Message}", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error); }
         }
 
-        private void Close_Click(object sender, RoutedEventArgs e)
-        {
-            this.Close();
-        }
+        /// <summary>Закрыть окно</summary>
+        private void Close_Click(object sender, RoutedEventArgs e) => Close();
     }
 }
