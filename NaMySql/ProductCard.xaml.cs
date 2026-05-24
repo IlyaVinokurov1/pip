@@ -59,24 +59,35 @@ namespace NaMySql
         {
             try
             {
-                if (string.IsNullOrEmpty(photoPath) || photoPath == "default.jpg")
+                string imagePath = null;
+                
+                // Проверяем локальную заглушку
+                var placeholderPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Resources", "picture.png");
+                if (File.Exists(placeholderPath))
+                    imagePath = placeholderPath;
+                
+                // Если есть путь к фото товара
+                if (!string.IsNullOrEmpty(photoPath) && photoPath != "default.jpg")
                 {
-                    Image.Source = new BitmapImage(new Uri("https://via.placeholder.com/180x200?text=No+Image"));
-                    return;
+                    var fullPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, photoPath.Replace('/', Path.DirectorySeparatorChar));
+                    if (File.Exists(fullPath))
+                        imagePath = fullPath;
                 }
-                var fullPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, photoPath.Replace('/', Path.DirectorySeparatorChar));
-                if (File.Exists(fullPath))
+                
+                // Загружаем изображение
+                if (imagePath != null)
                 {
                     var bi = new BitmapImage();
                     bi.BeginInit();
-                    bi.UriSource = new Uri(fullPath);
+                    bi.UriSource = new Uri(imagePath);
                     bi.DecodePixelWidth = 180;
+                    bi.CacheOption = BitmapCacheOption.OnLoad;
                     bi.EndInit();
+                    bi.Freeze();
                     Image.Source = bi;
                 }
-                else Image.Source = new BitmapImage(new Uri("https://via.placeholder.com/180x200?text=No+Image"));
             }
-            catch { Image.Source = new BitmapImage(new Uri("https://via.placeholder.com/180x200?text=No+Image")); }
+            catch { /* При ошибке остается пустое изображение */ }
         }
     }
 }

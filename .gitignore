@@ -1,31 +1,39 @@
-```
+```gitignore
 # Build artifacts
 bin/
 obj/
-*.exe
 *.dll
+*.exe
 *.pdb
-*.userprefs
-*.cache
-*.log
+*.nupkg
+*.snupkg
 
 # Dependencies
 packages/
 node_modules/
 
-# User-specific files
-.vs/
+# Logs
+*.log
+
+# Environment
+.env
+.env.local
+*.env.*
+
+# Editors
+.vscode/
+.idea/
+*.userprefs
 *.user
 *.suo
 *.userosscache
 *.sln.docstates
 
-# Environment specific settings
-.env
-.env.local
-*.local.settings.json
-
 # OS generated files
 .DS_Store
 Thumbs.db
+desktop.ini
+$RECYCLE.BIN/
+ehthumbs.db
+Icon?
 ```
