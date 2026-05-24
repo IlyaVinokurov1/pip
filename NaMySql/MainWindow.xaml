@@ -1,0 +1,28 @@
+﻿<Window x:Class="NaMySql.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:NaMySql"
+        mc:Ignorable="d"
+        Title="MainWindow" Height="450" Width="800">
+    <DockPanel>
+        <Border DockPanel.Dock="Top" Background="Green" Padding="12">
+            <DockPanel>
+                <Button Content="← Выход" DockPanel.Dock="Right" Background="White" 
+                        Foreground="Green" Padding="12,6" Click="Exit_Click"/>
+                <Button x:Name="btnOrders" Content="Заказы" DockPanel.Dock="Right" 
+                        Background="Orange" Foreground="White" Padding="12,6" 
+                        Margin="0,0,10,0" Click="Orders_Click" Visibility="Collapsed"/>
+                <Button x:Name="btnAddProduct" Content="+ Добавить товар" DockPanel.Dock="Right" 
+                        Background="Blue" Foreground="White" Padding="12,6" 
+                        Margin="0,0,10,0" Click="AddProduct_Click" Visibility="Collapsed"/>
+                <TextBlock x:Name="TitleBlock" Text="КАТАЛОГ ОБУВИ" FontSize="24" FontWeight="Bold" 
+                           Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </DockPanel>
+        </Border>
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel x:Name="ProductsPanel" Margin="10"/>
+        </ScrollViewer>
+    </DockPanel>
+</Window>

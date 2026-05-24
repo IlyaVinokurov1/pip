@@ -1,0 +1,31 @@
+﻿<UserControl x:Class="NaMySql.ProductCard"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:NaMySql"
+             mc:Ignorable="d" 
+             d:DesignHeight="250" d:DesignWidth="600">
+    <Border BorderBrush="LightGray" BorderThickness="1" CornerRadius="5" Margin="5">
+        <Grid x:Name="BaseGrid" Height="220" MinWidth="600">
+            <Image x:Name="Image" Margin="10" Width="180" HorizontalAlignment="Left"
+                   Source="https://via.placeholder.com/180x200?text=No+Image"/>
+            <StackPanel Margin="200,10,100,10" VerticalAlignment="Center" HorizontalAlignment="Left">
+                <Label x:Name="CategoryAndName" Content="Категория | Наименование" FontWeight="Bold" FontSize="14"/>
+                <Label x:Name="Description" Content="Описание:" />
+                <Label x:Name="Manufacturer" Content="Производитель:"/>
+                <Label x:Name="Provider" Content="Поставщик:"/>
+                <TextBlock x:Name="Price" Text="Цена:" Margin="5"/>
+                <Label x:Name="Unit" Content="Единица измерения:"/>
+                <Label x:Name="Quantity" Content="Количество на складе:"/>
+            </StackPanel>
+            <Grid Margin="10">
+                <Label x:Name="Discount" Content="Скидка: 0%" FontSize="14" 
+                       HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                <Button x:Name="btnDelete" Content="Удалить" Width="80" Height="25" 
+                        HorizontalAlignment="Right" VerticalAlignment="Bottom" 
+                        Background="Red" Foreground="White" Click="Delete_Click" Visibility="Collapsed"/>
+            </Grid>
+        </Grid>
+    </Border>
+</UserControl>
